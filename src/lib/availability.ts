@@ -147,7 +147,7 @@ export function checkRoomAvailability(req: CheckRequest): CheckOutcome {
     return {
       available: false,
       reason: "DURATION_TOO_LONG",
-      message: `Duration must be at most ${MAX_DURATION_MINUTES} minutes.`,
+      message: `Maximum booking duration is ${MAX_DURATION_MINUTES} minutes. You entered ${durationMinutes} minutes. Please shorten your booking.`,
       end: start,
     };
   }
