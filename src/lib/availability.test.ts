@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkAvailability,
+  checkRoomAvailability,
   formatDuration,
   getAvailabilitySlots,
   hasOverlap,
@@ -158,5 +159,35 @@ describe("getAvailabilitySlots", () => {
       { start: "11:00", end: "14:00" },
       { start: "15:00", end: "18:00" },
     ]);
+  });
+});
+describe("checkRoomAvailability - duration limit (Issue #2)", () => {
+  const base = { start: "13:00", bookings, blocked: false, nowMinutes: 8 * 60 };
+
+  it("rejects 0 minutes", () => {
+    const r = checkRoomAvailability({ ...base, durationMinutes: 0 });
+    expect(r.available).toBe(false);
+    expect(r.reason).toBe("ZERO_DURATION");
+  });
+
+  it("accepts exactly 120 minutes", () => {
+    const r = checkRoomAvailability({ ...base, durationMinutes: 120 });
+    expect(r.available).toBe(true);
+    expect(r.reason).toBe("OK");
+    expect(r.end).toBe("15:00");
+  });
+
+  it("rejects 121 minutes with a message showing the limit and the entered value", () => {
+    const r = checkRoomAvailability({ ...base, durationMinutes: 121 });
+    expect(r.available).toBe(false);
+    expect(r.reason).toBe("DURATION_TOO_LONG");
+    expect(r.message).toContain("120");
+    expect(r.message).toContain("121");
+  });
+
+  it("does not modify existing bookings", () => {
+    const before = JSON.stringify(bookings);
+    checkRoomAvailability({ ...base, durationMinutes: 121 });
+    expect(JSON.stringify(bookings)).toBe(before);
   });
 });
