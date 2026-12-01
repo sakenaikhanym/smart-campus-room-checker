@@ -57,6 +57,12 @@ describe("Common contract test cases", () => {
     expect(r.reason).toBe("DURATION_TOO_LONG");
   });
 
+  it("T5b: 121 minutes message shows the limit and the entered value", () => {
+    const r = check("13:00", 121);
+    expect(r.message).toContain("120");
+    expect(r.message).toContain("121");
+  });
+  
   it("T6: past start time is rejected", () => {
     const r = check("07:00", 30);
     expect(r.available).toBe(false);

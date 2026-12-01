@@ -31,7 +31,8 @@ export function BookingForm({
   onReset,
 }: BookingFormProps) {
   return (
-    <form
+        <form
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         onCheck();
